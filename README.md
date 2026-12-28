@@ -1,6 +1,6 @@
 TinyTG is an unofficial Telegram TDLib client for linux handhelds with PortMaster support. Designed for 640×480 screen and handheld controls.
 
-The handheld edition of [TinyTG](https://github.com/noksjava/tinytg) continues the SPGram project, which was based on archeryfox’s [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE) by archeryfox.
+The handheld edition of [TinyTG](https://github.com/noksjava/tinytg) continues the SPGram project, which was based on archeryfox’s [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE).
 
 What works now:
 
@@ -75,7 +75,7 @@ TinyTG collects no analytics, usage statistics or crash reports for the project.
 TDLib build security: For releases with a signed build record, the library that handles your Telegram connection and local message database is compiled from Telegram’s official source without any patches or added code. You can verify that the library in your PortMaster ZIP matches that build without compiling anything: [(TDLib build and verification instructions).](https://github.com/Noksjava/TinyTG-h-tdlib#signed-build-record)
 
 
-Note: Session data stays on the handheld. TinyTG generates a random 32-byte key for each account and Telegram environment. TDLib uses it to encrypt the local database. Anyone who can copy both the database and its key can read the local data. Keep the SD card and any backups of the `conf/` folder private. [More info on TDLib database encryption](https://core.telegram.org/tdlib/docs/classtd_1_1td__api_1_1set_tdlib_parameters.html)
+Note: Session data stays on the handheld. TinyTG generates a random 32-byte key for each account and Telegram environment. TDLib uses it to encrypt the local database. Anyone who can copy both the database and its key can read the local data. Keep the SD card and any backups of the `conf/` folder private. [(More info on TDLib database encryption)](https://core.telegram.org/tdlib/docs/classtd_1_1td__api_1_1set_tdlib_parameters.html)
 
 After Telegram confirms sign out, the app wipes that account's local database along with keys, downloads and all metadata.
 

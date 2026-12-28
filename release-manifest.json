@@ -1,26 +1,40 @@
 {
   "schema": 1,
-  "repository": "Noksjava/SPGram",
+  "repository": "noksjava/TinyTG-h",
   "channel": "preview",
-  "version": "0.2.76",
+  "version": "0.2.77",
   "target": {
     "os": "KNULLI",
     "arch": "aarch64",
     "runtime": "love_11.5",
     "min_firmware": "Gladiator II"
   },
-  "minimum_updater": 3,
+  "minimum_updater": 4,
   "asset": {
-    "name": "SPgram-PortMaster-v0.2.76.zip",
-    "url": "",
-    "sha256": "",
-    "size": 0
+    "name": "TinyTG-h-PortMaster-v0.2.77.zip",
+    "size": 51787151,
+    "sha256": "1fa0b6d5a92f72b31bbb3c27da61035f41d6ab75ba89737a1fedd8fae25c823d",
+    "url": "https://github.com/noksjava/TinyTG-h/releases/download/v0.2.77/TinyTG-h-PortMaster-v0.2.77.zip"
   },
   "update_asset": {
-    "name": "SPgram-Update-v0.2.76.zip",
-    "url": "",
-    "sha256": "",
-    "size": 0
+    "name": "TinyTG-h-Update-v0.2.77.zip",
+    "size": 24473642,
+    "sha256": "fcabd77e1f902dcba86ae7bca7cd354117004be13702e9b63cffcc29ed5131f8",
+    "url": "https://github.com/noksjava/TinyTG-h/releases/download/v0.2.77/TinyTG-h-Update-v0.2.77.zip"
   },
-  "notes": "Local build manifest template; publishing fills URL, size and hash."
+  "native": {
+    "tdlib": {
+      "revision": "42e6a5259551178d1dab54a22ad96d14bd906e20",
+      "sha256": "43bd283830466296ffc39932f82137f7b76572a55d1aeed69d9f651125ee099b"
+    },
+    "tgs": {
+      "sha256": "968a236dcb57dbc400ba8da852ba8a95a4e46c45806e5da145cfcd94fecd75e2"
+    },
+    "ffmpeg": {
+      "sha256": "0eee52ab6d32e30441fec78f38c485d7ec47848564dda944215313038114adf1"
+    },
+    "direct_video": {
+      "sha256": "28a03c9e09aa2bd1a710a2e0894605dee65f22990d288ea5d77ca7a39ff952d7"
+    }
+  }
 }

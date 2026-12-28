@@ -149,7 +149,7 @@ return function(telegram)
             sticker_format = kind == "sticker" and self.sticker_format_by_file[file_id] or nil,
             first_frame = first_frame == true,
             duration = entry.duration,
-            out_dir = love.filesystem.getSaveDirectory() .. "/anim_" .. kind .. "_" .. safe_id .. "_" .. mode,
+            out_dir = love.filesystem.getSaveDirectory() .. "/" .. (self.options and self.options.media_path or "") .. "anim_" .. kind .. "_" .. safe_id .. "_" .. mode,
         }, priority)
     end
 

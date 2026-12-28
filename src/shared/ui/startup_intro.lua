@@ -60,7 +60,7 @@ function intro:draw()
         love.graphics.draw(video, (width - w * scale) / 2, (height - h * scale) / 2, 0, scale, scale)
     else
         love.graphics.clear(ui.colors.bg)
-        local text = "Starting SPgram…"
+        local text = "Starting TinyTG…"
         ui.text(text, (width - self.font:getWidth(text)) / 2,
             (height - self.font:getHeight()) / 2, self.font, ui.colors.text)
     end

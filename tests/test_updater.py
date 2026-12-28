@@ -29,7 +29,7 @@ class UpdateTest(unittest.TestCase):
         self.store = updater.Store(self.root)
 
     def package(self, label="0.2.0", extra=None):
-        archive = self.root / f"SPgram-Update-v{label}.zip"
+        archive = self.root / f"TinyTG-h-Update-v{label}.zip"
         with ZipFile(archive, "w") as package:
             for name in updater.REQUIRED:
                 content = b"fixture"
@@ -45,7 +45,7 @@ class UpdateTest(unittest.TestCase):
         data = archive.read_bytes()
         return archive, {
             "schema": 1, "channel": "stable", "version": label, "target": updater.TARGET,
-            "minimum_updater": 3, "update_asset": {
+            "minimum_updater": 4, "update_asset": {
                 "name": archive.name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest(),
             },
         }
@@ -99,7 +99,7 @@ class UpdateTest(unittest.TestCase):
 
     def test_rejects_bad_metadata_and_bytes(self):
         archive, manifest = self.package()
-        for field, value in (("channel", "beta"), ("target", {}), ("minimum_updater", 9)):
+        for field, value in (("channel", "beta"), ("target", {}), ("minimum_updater", 3), ("minimum_updater", 9)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.store.install(archive, dict(manifest, **{field: value}))
         with archive.open("ab") as file:
@@ -161,7 +161,7 @@ class UpdateTest(unittest.TestCase):
         manifest["update_asset"]["url"] = asset_url
         manifest_url = releases.address("0.2.0", "release-manifest.json")
         sig_url = releases.address("0.2.0", updater.SIGNATURE_NAME)
-        api_url = "https://api.github.com/repos/Noksjava/SPGram/releases/latest"
+        api_url = "https://api.github.com/repos/noksjava/TinyTG-h/releases/latest"
         payload = json.dumps(manifest).encode()
         proof = self.sign(payload)
         release = {"tag_name": "v0.2.0", "draft": False, "prerelease": False,
@@ -191,7 +191,7 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(releases.check(), {"available": False, "no_release": True})
             release["tag_name"] = "v0.2.0"
             signed_assets = release["assets"]
-            full_name = "SPgram-PortMaster-v0.2.0.zip"
+            full_name = "TinyTG-h-PortMaster-v0.2.0.zip"
             release["assets"] = [{"name": full_name, "browser_download_url": releases.address("0.2.0", full_name)}]
             self.assertEqual(releases.check(), {"latest": "0.2.0", "available": False, "signed_required": True})
             release["assets"] = signed_assets
@@ -231,6 +231,9 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(updater.Releases(self.store, "0.1.0").repository, current.repository)
             (self.root / updater.UPDATE_REPOSITORY).write_text("maintainer/fork\n", encoding="ascii")
             self.assertEqual(updater.Releases(self.store, "0.1.0").repository, "maintainer/fork")
+        old_name = "SPgram-PortMaster-v0.2.0.zip"
+        legacy = {"tag_name": "v0.2.0", "assets": [{"name": old_name}]}
+        self.assertEqual(current.check_installer(legacy), {"available": False, "no_release": True})
         with patch.object(updater, "fetch", side_effect=HTTPError("", 404, "", None, None)):
             self.assertEqual(current.check(), {"available": False, "no_release": True})
 
@@ -245,7 +248,7 @@ class UpdateTest(unittest.TestCase):
 
     def github_installer(self):
         app, _ = self.package()
-        name = "SPgram-PortMaster-v0.2.0.zip"
+        name = "TinyTG-h-PortMaster-v0.2.0.zip"
         archive = self.root / name
         with ZipFile(app) as source, ZipFile(archive, "w") as package:
             for entry in source.namelist():
@@ -258,15 +261,16 @@ class UpdateTest(unittest.TestCase):
         digest = hashlib.sha256(data).hexdigest()
         releases = updater.Releases(self.store, "0.1.0")
         url = releases.tag_address("0.2.0-I", name)
-        asset = {"name": name, "browser_download_url": url, "state": "uploaded",
+        github_url = url.replace("/noksjava/", "/Noksjava/")
+        asset = {"name": name, "browser_download_url": github_url, "state": "uploaded",
                  "size": len(data), "digest": "sha256:" + digest}
-        checksum = {"name": name + ".sha256", "browser_download_url": url + ".sha256", "state": "uploaded"}
+        checksum = {"name": name + ".sha256", "browser_download_url": github_url + ".sha256", "state": "uploaded"}
         assets = [asset, checksum]
         transfer = {url: data, url + ".sha256": f"{digest}  {name}\n".encode()}
 
         def fetch(request, host, limit, write, cancelled=lambda: False):
             if host == "api.github.com":
-                self.assertEqual(request, "https://api.github.com/repos/Noksjava/SPGram/releases/latest")
+                self.assertEqual(request, "https://api.github.com/repos/noksjava/TinyTG-h/releases/latest")
                 payload = json.dumps({"draft": False, "prerelease": False,
                                       "tag_name": "0.2.0-I", "assets": assets}).encode()
             else:
@@ -304,7 +308,7 @@ class UpdateTest(unittest.TestCase):
     def test_github_installer_rejects_tampering(self, machine):
         releases, assets, transfer, fetch = self.github_installer()
         with patch.object(updater, "fetch", side_effect=fetch):
-            url = assets[0]["browser_download_url"]
+            url = releases.tag_address("0.2.0-I", assets[0]["name"])
             digest = assets[0].pop("digest")
             checksum = assets.pop()
             with self.assertRaisesRegex(ValueError, "No SHA-256"):
@@ -345,7 +349,7 @@ class UpdateTest(unittest.TestCase):
 
         def other_release(label, **fields):
             return {"draft": False, "prerelease": False, "tag_name": "v" + label,
-                    "assets": [{"name": f"SPgram-PortMaster-v{label}.zip", "digest": "sha256:" + "0" * 64}],
+                    "assets": [{"name": f"TinyTG-h-PortMaster-v{label}.zip", "digest": "sha256:" + "0" * 64}],
                     **fields}
 
         listing = [other_release(label) for label in ("0.1.8", "0.2.3", "0.1.9", "0.1.10", "0.2.1")]
@@ -412,11 +416,11 @@ class UpdateTest(unittest.TestCase):
         releases = updater.Releases(self.store, "0.2.2", rollback=True)
         listing = [
             {"tag_name": "v0.2.1", "draft": False, "prerelease": False, "assets": [
-                {"name": "SPgram-PortMaster-v0.2.1.zip", "digest": "sha256:" + "0" * 64},
+                {"name": "TinyTG-h-PortMaster-v0.2.1.zip", "digest": "sha256:" + "0" * 64},
             ]},
             {"tag_name": "v0.2.0", "draft": False, "prerelease": False, "assets": [
                 {"name": name} for name in
-                ("release-manifest.json", updater.SIGNATURE_NAME, "SPgram-Update-v0.2.0.zip")
+                ("release-manifest.json", updater.SIGNATURE_NAME, "TinyTG-h-Update-v0.2.0.zip")
             ]},
         ]
         with patch.object(releases, "metadata", return_value=listing):

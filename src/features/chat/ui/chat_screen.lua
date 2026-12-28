@@ -44,6 +44,14 @@ local REACTION_EMOJIS = {
 }
 local REACTION_COLUMNS = 5
 
+local HEADER_LOGO_SHADER = [[
+    vec4 effect(vec4 tint, Image logo, vec2 uv, vec2 screen) {
+        vec4 pixel = Texel(logo, uv);
+        float wordmark = step(0.63, uv.y) * (1.0 - smoothstep(0.25, 0.55, pixel.r));
+        return vec4(mix(pixel.rgb, vec3(0.96), wordmark), pixel.a) * tint;
+    }
+]]
+
 local function alpha_color(color, alpha)
     return {color[1], color[2], color[3], alpha}
 end
@@ -590,10 +598,8 @@ function messenger_screen:draw()
         if self.app_logo then
             logo:setFilter("linear", "linear")
             logo:setMipmapFilter("linear")
-            local width, height = logo:getDimensions()
-            if width == 396 and height == 419 then
-                self.app_logo_quad = love.graphics.newQuad(96, 5, 240, 330, width, height)
-            end
+            local compiled, shader = pcall(love.graphics.newShader, HEADER_LOGO_SHADER)
+            self.app_logo_shader = compiled and shader or nil
         end
     end
     local header_age = love.timer.getTime() - (self.header_focus_at or -1)
@@ -603,18 +609,15 @@ function messenger_screen:draw()
     if settings_selected then logo_y = logo_y - header_lift end
     if self.app_logo then
         local logo = self.app_logo
-        local quad = self.app_logo_quad
         local width, height = logo:getDimensions()
-        if quad then
-            local _, _, crop_width, crop_height = quad:getViewport()
-            width, height = crop_width, crop_height
-        end
         local scale = logo_size / math.max(width, height)
         local x = logo_x + (logo_size - width * scale) / 2
         local y = logo_y + (logo_size - height * scale) / 2
-        love.graphics.setColor(1, 1, 1)
-        if quad then love.graphics.draw(logo, quad, x, y, 0, scale, scale)
-        else love.graphics.draw(logo, x, y, 0, scale, scale) end
+        local shader = ui.contrasting_text(colors.header) == colors.white and self.app_logo_shader
+        love.graphics.setColor(1, 1, 1, 1)
+        if shader then love.graphics.setShader(shader) end
+        love.graphics.draw(logo, x, y, 0, scale, scale)
+        if shader then love.graphics.setShader() end
     else
         ui.pixel_chat(logo_x + 7, logo_y + 12, 3, colors.accent)
     end
@@ -781,7 +784,7 @@ function messenger_screen:draw()
             ui.rect(x, top, box_w, 140, colors.panel, 8)
             ui.printf(invite and "Telegram invite" or "Telegram link",
                 x + 12, top + 15, box_w - 24, "center", f.normal, colors.text)
-            local text = invite and (invite.title or "Join this chat?") or state.error or "Opening in SPgram…"
+            local text = invite and (invite.title or "Join this chat?") or state.error or "Opening in TinyTG…"
             ui.printf(ui.fit(text, f.small, box_w - 28), x + 12, top + 54, box_w - 24, "center", f.small, colors.muted)
             local hint = invite and (invite.creates_join_request and "{confirm} — Request to join    " or "{confirm} — Join    ") or ""
             ui.button_hint(hint .. "{back} — Close", x + 12, top + 102, f.small, colors.muted, box_w - 24)

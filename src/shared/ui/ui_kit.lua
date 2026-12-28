@@ -67,7 +67,7 @@ local fonts = {}
 local ui_scale = 0.9
 
 ui.font_families = {
-    {id = "default", label = "SPgram Classic"},
+    {id = "default", label = "TinyTG Classic"},
     {id = "pixelify", label = "Pixelify Sans", file = "PixelifySans.ttf"},
     {id = "vt323", label = "VT323", file = "VT323-Regular.ttf", size = 1.15},
     {id = "silkscreen", label = "Silkscreen", file = "Silkscreen-Regular.ttf", size = 0.92},

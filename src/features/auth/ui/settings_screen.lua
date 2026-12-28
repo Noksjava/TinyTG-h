@@ -183,10 +183,11 @@ function settings_screen:items()
         return items
     elseif self.section == PROFILE_SECTION then
         local items = {{id = "profile"}}
-        for _, account in ipairs(self:accounts()) do
+        local accounts, _, can_add = self:accounts()
+        for _, account in ipairs(accounts) do
             items[#items + 1] = {id = "account:" .. account.key, account = account}
         end
-        items[#items + 1] = {id = "add_account"}
+        items[#items + 1] = {id = "add_account", disabled = can_add == false}
         items[#items + 1] = {id = "logout"}
         return items
     elseif self.section then
@@ -222,7 +223,7 @@ function settings_screen:enter()
 end
 
 local ROW_LABELS = {
-    exit_app = "Quit SPgram", logout = "Sign out", add_account = "Add account", profile = "View profile",
+    exit_app = "Quit TinyTG", logout = "Sign out", add_account = "Add account", profile = "View profile",
     update_github = "Updates", scale = "Interface scale", calibrate_faces = "Calibrate face buttons",
     map_keys = "Map keys", fonts = "Interface font", ui_motion = "Interface motion", compact_chat_rail = "Compact chat rail",
     keyboard_languages = "Keyboard languages", message_sound = "Message sound", startup_intro = "Startup intro",
@@ -250,12 +251,12 @@ local function row_content(self, item, active_key)
             local me = self.tg.me
             return me and self.tg:user_name(me.id) or account.title or "Account", "Active"
         end
-        return account.title or "Account", account.authorized and "Saved" or "Signed out"
+        return account.title or "Account", account.authorized and "Switch" or "Sign in"
     end
     local setting = MEMORY_ROWS[id]
     if setting then return setting[1], setting[media_settings.get(id) and 2 or 3] end
     local label = ROW_LABELS[id]
-    if item.disabled then return label, "Unavailable" end
+    if item.disabled then return label, id == "add_account" and "Account limit reached" or "Unavailable" end
     if item.effect then
         local active = media_settings.retroscroll_effect(item.effect) == item.option[1]
         return item.option[2], active and "Active" or nil

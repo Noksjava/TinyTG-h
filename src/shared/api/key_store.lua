@@ -102,6 +102,12 @@ local function sync_directory(path)
     return synced
 end
 
+function M.save_account_index(filename, encoded)
+    if not M.lock() then return false end
+    local root = love.filesystem.getSaveDirectory()
+    return persist(root .. "/private", root .. "/" .. filename, encoded) and sync_directory(root)
+end
+
 function M.mark_logout(account, use_test_dc, sign_in_only)
     if not M.lock() then return false end
     local _, base = session_paths(account, use_test_dc, sign_in_only)
@@ -128,6 +134,7 @@ function M.complete_logout(account, use_test_dc, sign_in_only, confirmed)
     end
     if not remove_tree(root, scope .. "tdlib") then clean = false end
     if not remove_tree(root, scope .. "tdlib_files") then clean = false end
+    if not remove_tree(root, base .. "-media") then clean = false end
     for _, name in ipairs(love.filesystem.getDirectoryItems("")) do
         if name:match("^conv_%d+%.png$") or name:match("^anim_animation_%d+_%a+$")
             or name:match("^anim_sticker_%d+_%a+$") or name:match("^audio_voice_%d+$")
@@ -180,8 +187,14 @@ function M.prepare(account, use_test_dc, sign_in_only)
     if scope ~= "" and not love.filesystem.createDirectory(scope) then
         return nil, "Cannot create the account directory."
     end
+    local media = base .. "-media"
+    if not safe_parents(root, media .. "/child") or not remove_tree(root, media)
+        or not love.filesystem.createDirectory(media) then
+        return nil, "Cannot prepare the account media directory."
+    end
     return {
         db = root .. "/" .. database,
+        media_path = media .. "/",
         reading_position_file = base .. "-reading",
         files = root .. "/" .. scope .. "tdlib_files",
         encryption_key = love.data.encode("string", "base64", bytes),

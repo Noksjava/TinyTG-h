@@ -33,7 +33,7 @@ function M.for_app(config, bundled_path, env_id, env_hash)
     local bundled = M.read(bundled_path)
     if bundled.api_id ~= nil or bundled.api_hash ~= nil then
         local id, hash = M.credentials(bundled)
-        if not id then return nil, nil, "The installed package has invalid app credentials. Reinstall SPgram." end
+        if not id then return nil, nil, "The installed package has invalid app credentials. Reinstall TinyTG." end
         return id, hash
     end
     return M.credentials(config, env_id, env_hash)

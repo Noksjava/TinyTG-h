@@ -740,7 +740,7 @@ do
     release:advance(now + 5)
     assert(#quits == 0)
     release:draw_operation()
-    assert(drawn["Updating SPgram…"] and drawn["Hang on. SPgram will restart automatically."])
+    assert(drawn["Updating TinyTG…"] and drawn["Hang on. TinyTG will restart automatically."])
     release:advance(10.4)
     assert(#quits == 0)
     release:advance(10.5)
@@ -762,7 +762,7 @@ do
     assert(drawn["Verifying release…"])
     release.thread, release.restarting = nil, true
     release:draw_operation()
-    assert(drawn["Starting SPgram…"])
+    assert(drawn["Starting TinyTG…"])
     release:advance(11)
     assert(not release:operation_active())
 
@@ -813,7 +813,7 @@ do
     prompt:open_launch_prompt()
     prompt:draw_launch_prompt()
     assert(not prompt.launch_offer and prompt.launch_selection == 1)
-    assert(drawn["New SPgram update"] and drawn["v0.2.72  →  v0.2.73"] and drawn["Forum topics now show previews."])
+    assert(drawn["New TinyTG update"] and drawn["v0.2.72  →  v0.2.73"] and drawn["Forum topics now show previews."])
     assert(drawn["Not now"] and drawn["Update now"] and prompt:launch_keypressed("return") == "back")
     local skip = prompt.launch_buttons[1]
     assert(prompt:launch_mousepressed(skip.x + 1, skip.y + 1, 1) == "back")
@@ -984,7 +984,7 @@ press(back)
 local sponsor_url = "https://example.org/sponsor/details"
 screen.sponsor_focus, screen.sponsor_ad = true, {message_id = 71}
 tg.get_channel_sponsors = function() return {by_id = {[71] = {sponsor = {url = sponsor_url}}}} end
-love.system = {openURL = function() error("Sponsored link must stay inside SPgram") end}
+love.system = {openURL = function() error("Sponsored link must stay inside TinyTG") end}
 press(confirm)
 assert(screen.text_preview.links[1] == sponsor_url and screen.text_preview.note:find("no web browser", 1, true))
 assert(tg.test_request["@type"] == "clickChatSponsoredMessage" and tg.test_request.message_id == 71)

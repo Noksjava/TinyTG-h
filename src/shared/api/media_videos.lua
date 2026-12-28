@@ -343,7 +343,7 @@ return function(telegram)
         end
         self:ensure_media_decoder()
         self.video_sequence = (self.video_sequence or 0) + 1
-        entry.name = "spgram-video-" .. tostring(self.video_sequence) .. ".ogv"
+        entry.name = (self.options and self.options.media_path or "") .. "spgram-video-" .. tostring(self.video_sequence) .. ".ogv"
         local output = love.filesystem.getSaveDirectory() .. "/" .. entry.name
         entry.progress_path = output .. ".progress"
         entry.status = "decoding"

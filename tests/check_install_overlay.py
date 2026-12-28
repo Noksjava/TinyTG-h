@@ -25,10 +25,17 @@ def check_overlay(archive):
             path = root / prefix / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(contents)
-        entrypoint = "telegramsp/gamedata/main.lua"
-        (root / entrypoint).write_bytes(b"previous application revision")
+        previous_install = {
+            "telegramsp/gamedata/main.lua": b"previous application revision",
+            "telegramsp/updater.py": b"previous updater revision",
+            "telegramsp/update-repository": b"Noksjava/SPGram\n",
+        }
+        for name, contents in previous_install.items():
+            (root / name).write_bytes(contents)
         package.extractall(root)
-        assert (root / entrypoint).read_bytes() == package.read(entrypoint)
+        for name, contents in previous_install.items():
+            current = (root / name).read_bytes()
+            assert current == package.read(name) and current != contents, name
         for name, contents in fixtures.items():
             assert (root / prefix / name).read_bytes() == contents, name
     print("Offline ZIP overlay replaced the app and preserved six synthetic persistent files")

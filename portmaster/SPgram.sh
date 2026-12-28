@@ -58,6 +58,6 @@ else
   $LOVE_RUN "$GAMEDIR/gamedata" >/dev/null 2>&1
 fi
 result=$?
-printf 'SPgram exited with status %s\n' "$result"
+printf 'TinyTG exited with status %s\n' "$result"
 pm_finish
 exit "$result"

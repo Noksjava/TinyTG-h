@@ -246,7 +246,7 @@ function M.install(client)
             state.error = "Join request sent."
         else
             state.error = kind == "error" and "This Telegram link could not be opened."
-                or "This Telegram link type is unavailable in SPgram."
+                or "This Telegram link type is unavailable in TinyTG."
         end
         return true
     end

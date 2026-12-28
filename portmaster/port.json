@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "name": "SPgram-PortMaster-v0.2.74.zip",
+  "name": "TinyTG-h-PortMaster-v0.2.77.zip",
   "items": ["SPgram.sh", "telegramsp"],
   "items_opt": null,
   "attr": {
-    "title": "SPgram",
-    "desc": "SPgram is an unofficial client using the Telegram API, designed for handheld controls. Browse chats, channels, and comments, send messages and stickers, and play supported media.",
-    "inst": "Install with PortMaster, open SPgram from Ports, and sign in by phone or QR code.",
+    "title": "TinyTG",
+    "desc": "TinyTG is an unofficial client using the Telegram API, designed for handheld controls. Browse chats, channels, and comments, send messages and stickers, and play supported media.",
+    "inst": "Install with PortMaster, open TinyTG from Ports, and sign in by phone or QR code.",
     "genres": ["other"],
     "porter": ["Noksjava"],
     "image": {"screenshot": "screenshot.png"},

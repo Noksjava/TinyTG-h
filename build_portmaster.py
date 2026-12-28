@@ -1,4 +1,4 @@
-"""Build the SPgram candidate archive from tracked application files."""
+"""Build the TinyTG candidate archive from tracked application files."""
 
 import argparse
 import hashlib
@@ -13,7 +13,9 @@ from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from portmaster.updater import DEFAULT_REPOSITORY, RETROSCROLL_THEMES, UPDATE_KEY, UPDATE_REPOSITORY, allowed_path, read_update_key
+from portmaster.updater import (DEFAULT_REPOSITORY, INSTALLER_PREFIX, RETROSCROLL_THEMES,
+                                UPDATE_KEY, UPDATE_PREFIX, UPDATE_REPOSITORY, UPDATER_VERSION,
+                                allowed_path, read_update_key)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -68,9 +70,9 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
             release_candidate=False, video_runtime=None, update_public_key=None, stable_manifest=False):
     if not VERSION.fullmatch(version):
         raise ValueError("Use a stable X.Y.Z version without leading zeroes")
-    if update_public_key is not None and not repository:
+    if repository is None:
         repository = DEFAULT_REPOSITORY
-    if repository and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", repository):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", repository):
         raise ValueError("Expected GitHub owner/repository")
     if stable_manifest and not (repository and update_public_key and release_candidate):
         raise ValueError("Stable metadata requires a repository, trusted update key and full release build")
@@ -110,7 +112,7 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
         "telegramsp/licenses/LICENSE.TDLib.txt": "licenses/LICENSE.TDLib.txt",
         "telegramsp/updater.py": "portmaster/updater.py",
     })
-    name = f"SPgram-PortMaster-v{version}.zip"
+    name = f"{INSTALLER_PREFIX}{version}.zip"
     metadata = json.loads((ROOT / "portmaster/port.json").read_text(encoding="utf-8"))
     metadata["name"] = name
     if chat_preview:
@@ -122,11 +124,11 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
     entries = {
         "port.json": (json.dumps(metadata, indent=2) + "\n").encode(),
         APP + "VERSION": (version + "\n").encode(),
+        "telegramsp/" + UPDATE_REPOSITORY: (repository + "\n").encode("ascii"),
         APP + "SIGN_IN_PREVIEW": b"0\n" if release_candidate or chat_preview else b"1\n",
     }
     if update_public_key is not None:
         entries["telegramsp/" + UPDATE_KEY] = read_update_key(update_public_key)
-        entries["telegramsp/" + UPDATE_REPOSITORY] = (repository + "\n").encode("ascii")
     for dest, source in sources.items():
         path = ROOT / source
         if not path.is_file() or path.resolve() != path or (source not in tracked and source not in ROOT_FILES and source not in portable_assets):
@@ -138,9 +140,9 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
                 raise ValueError(f"Possible Telegram API hash: {source}")
         entries[dest] = data
     readme = [
-        "## SPgram",
+        "## TinyTG",
         "",
-        "SPgram is an unofficial client using the Telegram API.",
+        "TinyTG is an unofficial client using the Telegram API.",
         "",
         "### Install",
         "",
@@ -148,7 +150,7 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
     ]
     if bundled is not None:
         entries[APP + "app-credentials.ini"] = bundled
-        readme.append("Launch SPgram and sign in with your phone number or a QR code.")
+        readme.append("Launch TinyTG and sign in with your phone number or a QR code.")
     else:
         readme.append("Supply your Telegram app credentials before signing in.")
     readme.extend((
@@ -202,19 +204,18 @@ def package(version, repository, output, include_app_credentials=False, chat_pre
 
     output.mkdir(parents=True, exist_ok=True)
     asset = write_archive(output / name, entries, executables)
-    update_name = f"SPgram-Update-v{version}.zip"
+    update_name = f"{UPDATE_PREFIX}{version}.zip"
     update_asset = write_archive(
         output / update_name, {dest[len(APP):]: data for dest, data in entries.items()
                                if dest.startswith(APP)},
     )
     for item in (asset, update_asset):
-        item["url"] = (f"https://github.com/{repository}/releases/download/v{version}/{item['name']}"
-                       if repository else None)
+        item["url"] = f"https://github.com/{repository}/releases/download/v{version}/{item['name']}"
     manifest = {
         "schema": 1, "repository": repository, "channel": "stable" if stable_manifest else "preview", "version": version,
         "target": {"os": "KNULLI", "arch": "aarch64", "runtime": "love_11.5",
                    "min_firmware": "Gladiator II"},
-        "minimum_updater": 3, "asset": asset, "update_asset": update_asset, "native": native,
+        "minimum_updater": UPDATER_VERSION, "asset": asset, "update_asset": update_asset, "native": native,
     }
     (output / "release-manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n",
@@ -229,7 +230,7 @@ if __name__ == "__main__":
     parser.add_argument("--testing", action="store_true",
                         help="Copy the SD-card ZIP and checksum to the sibling Testing folder")
     parser.add_argument("--app-credentials", action="store_true",
-                        help="Include extractable SPgram app credentials from build environment variables")
+                        help="Include extractable TinyTG app credentials from build environment variables")
     parser.add_argument("--chat-preview", action="store_true",
                         help="Enable development chat browsing in a local test build")
     parser.add_argument("--release-candidate", action="store_true",
@@ -248,7 +249,7 @@ if __name__ == "__main__":
             parser.error("--testing and --output cannot be used together")
         testing = ROOT.parent / "Testing"
         testing.mkdir(exist_ok=True)
-        archive = f"SPgram-PortMaster-v{args.version}.zip"
+        archive = f"{INSTALLER_PREFIX}{args.version}.zip"
         with TemporaryDirectory(prefix="spgram-build-") as temporary:
             output = Path(temporary)
             package(args.version, args.repository, output, args.app_credentials, args.chat_preview,

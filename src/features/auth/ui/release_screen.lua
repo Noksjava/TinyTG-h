@@ -246,10 +246,10 @@ function Release:draw_operation()
     end
     local title, detail
     if self.install_code then
-        title = self.install_code == 43 and "Restoring previous version…" or "Updating SPgram…"
-        detail = "Hang on. SPgram will restart automatically."
+        title = self.install_code == 43 and "Restoring previous version…" or "Updating TinyTG…"
+        detail = "Hang on. TinyTG will restart automatically."
     elseif self.restarting then
-        title, detail = "Starting SPgram…", "Finishing the switch to v" .. self.version
+        title, detail = "Starting TinyTG…", "Finishing the switch to v" .. self.version
     elseif self.cancelled then
         title, detail = "Cancelling download…", "Hang on while the transfer closes."
     elseif self.progress == 100 then
@@ -334,7 +334,7 @@ function Release:draw_launch_prompt()
     local width, height = math.min(w - 32, 544), math.min(h - 28, 410)
     local x, y = math.floor((w - width) / 2), math.floor((h - height) / 2)
     local available = self.available and self.latest
-    local title = available and "New SPgram update" or "Update could not finish"
+    local title = available and "New TinyTG update" or "Update could not finish"
     local content_x, content_w = x + 20, width - 40
     ui.rect(0, 0, w, h, colors.bg)
     ui.retro_panel(x, y, width, height, colors.panel, colors.accent_dark)
@@ -348,7 +348,7 @@ function Release:draw_launch_prompt()
     end
     local has_error = self.status_tone == "error"
     local detail = (not available or has_error or self.cancelled) and self.status
-        or "Update now? SPgram will download the update and restart."
+        or "Update now? TinyTG will download the update and restart."
     local _, lines = f.small:getWrap(detail, content_w)
     ui.printf(detail, content_x, detail_y, content_w, "left", f.small, has_error and colors.red or colors.muted)
     local button_h = ui.settings_row_height(f.normal)
@@ -389,7 +389,7 @@ function Release:draw()
     ui.rect(0, 0, w, h, colors.bg)
     ui.rect(0, 0, w, 56, colors.header)
     ui.pixel_icon(UPDATE_ICONS[2], 24, 17, colors.accent)
-    ui.text(self.rollback_open and "Previous releases" or "SPgram updates", 56, 15, fonts.subtitle, colors.text)
+    ui.text(self.rollback_open and "Previous releases" or "TinyTG updates", 56, 15, fonts.subtitle, colors.text)
     ui.rect(0, 54, w, 2, colors.accent_dark)
     local version_w = math.floor((w - 88) / 2)
     local function version_panel(label, x, highlight)

@@ -698,7 +698,7 @@ return function(messenger_screen, layout)
             self.text_preview = nil
         else
             self.text_preview = {title = "External link", message_text = "Visit this address to open the link.",
-                links = {url}, note = "SPgram has no web browser.", scroll = 0, return_preview = preview}
+                links = {url}, note = "TinyTG has no web browser.", scroll = 0, return_preview = preview}
         end
     end
 
@@ -1712,7 +1712,7 @@ return function(messenger_screen, layout)
                         self.sponsor_prompt = {link = state}
                     else
                         self.text_preview = {title = "Sponsored link", message_text = "Visit this address for more information.",
-                            links = {url}, note = "SPgram has no web browser. Enter the address on another device to visit the site.", scroll = 0}
+                            links = {url}, note = "TinyTG has no web browser. Enter the address on another device to visit the site.", scroll = 0}
                     end
                 end
             elseif key == "down" then

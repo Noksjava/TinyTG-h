@@ -217,6 +217,8 @@ local function app_log(kind, message)
 end
 
 local account_store = {active_key = "account_1", accounts = {}}
+local MAX_ACCOUNTS = 3
+local account_drafts = {}
 local pending_account_key
 local pending_logout
 local account_store_filename = "accounts.json"
@@ -235,10 +237,11 @@ end
 local function save_account_store()
     local encoded = json.encode(account_store)
     if not encoded then return false end
-    return love.filesystem.write(account_store_filename, encoded)
+    return key_store.save_account_index(account_store_filename, encoded)
 end
 
 local function clear_account_identity(key)
+    account_drafts[key] = nil
     local account = find_account(key)
     if account then
         account.title = key == "account_1" and "Main account" or "Signed-out account"
@@ -264,7 +267,7 @@ local function load_account_store()
             account_store.accounts = {}
             local accounts = type(stored.accounts) == "table" and stored.accounts or {}
             for _, account in ipairs(accounts) do
-                if type(account) == "table" and account_key_valid(account.key) then
+                if type(account) == "table" and account_key_valid(account.key) and not find_account(account.key) then
                     account_store.accounts[#account_store.accounts + 1] = {
                         key = account.key,
                         title = type(account.title) == "string" and account.title or "Account",
@@ -285,26 +288,34 @@ local function load_account_store()
     save_account_store()
 end
 
+local function account_list()
+    return account_store.accounts, account_store.active_key, #account_store.accounts < MAX_ACCOUNTS
+end
+
+local function request_account_switch(key)
+    if key ~= account_store.active_key and find_account(key) then pending_account_key = key end
+end
+
 local function next_account_key()
+    if #account_store.accounts >= MAX_ACCOUNTS then return nil end
     local index = 1
     while find_account("account_" .. index) do index = index + 1 end
-    local key = "account_" .. index
-    account_store.accounts[#account_store.accounts + 1] = {
-        key = key,
-        title = "New account",
-        authorized = false,
-    }
-    return key
+    return "account_" .. index
 end
 
 local function start_account(key)
     key = key or account_store.active_key
     local locked, lock_error = key_store.lock()
     if not locked then tg.auth_error = lock_error; return tg end
+    local previous = account_store.active_key
     account_store.active_key = key
-    save_account_store()
     tg = telegram.new()
     tg.sign_in_only = sign_in_only
+    if not save_account_store() then
+        account_store.active_key = previous
+        tg.auth_error = "Could not save the active account. Check the SD card and retry."
+        return tg
+    end
     local library, library_error = native_library.installed("lib/libtdjson.so")
     local api_id, api_hash, proxy, use_test_dc, config_error, config_path = load_settings()
     if not api_id then
@@ -348,6 +359,68 @@ local function start_account(key)
         if account and (account.authorized or account.user_id) then clear_account_identity(key) end
     end
     return tg
+end
+
+local function build_account_screens()
+    local wallpaper_preview = setmetatable({}, {__index = messenger_screen})
+    screens = {
+        auth = auth_screen.new(fonts, tg, {
+            open_face_setup = open_face_setup,
+            accounts = account_list,
+            switch_account = request_account_switch,
+            restart_account = function()
+                if key_store.lock() then pending_account_key = account_store.active_key end
+            end,
+        }),
+        messenger = messenger_screen.new(fonts, tg),
+        profile = profile_screen.new(fonts, tg),
+        settings = settings_screen.new(fonts, tg, {
+            releases = releases,
+            draw_wallpaper_preview = function(x, y, width, height)
+                wallpaper_preview:draw_chat_background(x, y, width, height, love.timer.getTime(), true)
+            end,
+            release_wallpaper_preview = function() wallpaper_preview:release_chat_background() end,
+            accounts = account_list,
+            switch_account = request_account_switch,
+            add_account = function()
+                if not pending_account_key then pending_account_key = next_account_key() end
+            end,
+            open_profile = function() show_my_profile() end,
+            abxy_layout = function() return ABXY_LAYOUT end,
+            toggle_abxy = toggle_abxy,
+            calibrate_faces = calibrate_faces,
+            map_key = function(action, button)
+                if not controller_map.remap(BUTTON_MAPPING, action, button) then return false end
+                save_button_mapping()
+                return true
+            end,
+            reset_keys = function()
+                BUTTON_MAPPING = controller_map.defaults(ABXY_LAYOUT, FACE_POSITIONS)
+                save_button_mapping()
+            end,
+            get_theme = function() return ui.current_theme end,
+            cycle_theme = function()
+                local order = {"dark", "light", "redwine"}
+                local cur = (ui and ui.current_theme) or "dark"
+                local idx = 1
+                for i, n in ipairs(order) do if n == cur then idx = i; break end end
+                idx = (idx % #order) + 1
+                if ui and type(ui.set_theme) == "function" then
+                    ui.set_theme(order[idx])
+                end
+                save_theme(order[idx])
+            end,
+        }),
+        controls = controls_screen.new(fonts, tg),
+    }
+    tg.on_chat_opened = function(chat_id)
+        if screens and screens.messenger then
+            screens.messenger.wants_open_chat = chat_id
+        end
+    end
+    screens.messenger.chat_drafts = account_drafts[account_store.active_key]
+    current = screens.auth
+    current:enter()
 end
 
 function love.load()
@@ -401,63 +474,7 @@ function love.load()
     end
 
     releases = release_screen.new(fonts, startup_marker)
-    local wallpaper_preview = setmetatable({}, {__index = messenger_screen})
-    screens = {
-        auth = auth_screen.new(fonts, tg, {
-            open_face_setup = open_face_setup,
-            accounts = function() return account_store.accounts, account_store.active_key end,
-            switch_account = function(key) pending_account_key = key end,
-            restart_account = function()
-                if locked then pending_account_key = account_store.active_key end
-            end,
-        }),
-        messenger = messenger_screen.new(fonts, tg),
-        profile = profile_screen.new(fonts, tg),
-        settings = settings_screen.new(fonts, tg, {
-            releases = releases,
-            draw_wallpaper_preview = function(x, y, width, height)
-                wallpaper_preview:draw_chat_background(x, y, width, height, love.timer.getTime(), true)
-            end,
-            release_wallpaper_preview = function() wallpaper_preview:release_chat_background() end,
-            accounts = function() return account_store.accounts, account_store.active_key end,
-            switch_account = function(key) pending_account_key = key end,
-            add_account = function() pending_account_key = next_account_key() end,
-            open_profile = function() show_my_profile() end,
-            abxy_layout = function() return ABXY_LAYOUT end,
-            toggle_abxy = toggle_abxy,
-            calibrate_faces = calibrate_faces,
-            map_key = function(action, button)
-                if not controller_map.remap(BUTTON_MAPPING, action, button) then return false end
-                save_button_mapping()
-                return true
-            end,
-            reset_keys = function()
-                BUTTON_MAPPING = controller_map.defaults(ABXY_LAYOUT, FACE_POSITIONS)
-                save_button_mapping()
-            end,
-            get_theme = function() return ui.current_theme end,
-            cycle_theme = function()
-                local order = {"dark", "light", "redwine"}
-                local cur = (ui and ui.current_theme) or "dark"
-                local idx = 1
-                for i, n in ipairs(order) do if n == cur then idx = i; break end end
-                idx = (idx % #order) + 1
-                if ui and type(ui.set_theme) == "function" then
-                    ui.set_theme(order[idx])
-                end
-                save_theme(order[idx])
-            end,
-            open_profile = function() show_my_profile() end,
-        }),
-        controls = controls_screen.new(fonts, tg),
-    }
-    tg.on_chat_opened = function(chat_id)
-        if screens and screens.messenger then
-            screens.messenger.wants_open_chat = chat_id
-        end
-    end
-    current = screens.auth
-    current:enter()
+    build_account_screens()
     if not startup_marker then
         startup_intro = intro_screen.new(fonts.subtitle, media_settings.get("startup_intro"))
     end
@@ -488,52 +505,31 @@ local function update_app(dt)
     if pending_account_key then
         local key = pending_account_key
         pending_account_key = nil
+        local previous = account_store.active_key
+        if not pending_logout and key ~= previous then
+            screens.messenger:save_chat_draft(tg.current_chat_id)
+            account_drafts[previous] = screens.messenger.chat_drafts
+        end
         local stopped, reason = tg:shutdown()
         if not stopped then
             if pending_logout then pending_account_key = key end
-            tg.auth_error = reason
+            tg.auth_error, tg.action_error = reason, reason
             return
         end
         local cleanup_failed = not finish_pending_logout()
         if cleanup_failed then pending_logout = nil end
+        if not find_account(key) then
+            account_store.accounts[#account_store.accounts + 1] = {key = key, title = "New account", authorized = false}
+        end
+        screens.settings.callbacks.release_wallpaper_preview()
+        screens.messenger:release_chat_background()
         start_account(key)
         if cleanup_failed and (not tg.auth_error or tg.auth_error == "") then
             tg.auth_error = "Local sign-out cleanup could not finish. Check the SD card and retry."
         end
-        screens.auth = auth_screen.new(fonts, tg, {
-            open_face_setup = open_face_setup,
-            accounts = function() return account_store.accounts, account_store.active_key end,
-            switch_account = function(account) pending_account_key = account end,
-            restart_account = function() pending_account_key = account_store.active_key end,
-        })
-        screens.messenger = messenger_screen.new(fonts, tg)
-        screens.profile = profile_screen.new(fonts, tg)
-        screens.settings = settings_screen.new(fonts, tg, {
-            releases = releases,
-            accounts = function() return account_store.accounts, account_store.active_key end,
-            switch_account = function(k) pending_account_key = k end,
-            add_account = function() pending_account_key = next_account_key() end,
-            open_profile = function() show_my_profile() end,
-            abxy_layout = function() return ABXY_LAYOUT end,
-            toggle_abxy = toggle_abxy,
-            calibrate_faces = calibrate_faces,
-            map_key = function(action, button)
-                if not controller_map.remap(BUTTON_MAPPING, action, button) then return false end
-                save_button_mapping()
-                return true
-            end,
-            reset_keys = function()
-                BUTTON_MAPPING = controller_map.defaults(ABXY_LAYOUT, FACE_POSITIONS)
-                save_button_mapping()
-            end,
-        })
-        tg.on_chat_opened = function(chat_id)
-            if screens and screens.messenger then
-                screens.messenger.wants_open_chat = chat_id
-            end
-        end
-        current = screens.auth
-        current:enter()
+        settings_open, settings_slide = false, nil
+        controls_return, face_setup_return, profile_return = nil, nil, nil
+        build_account_screens()
     end
     if tg then
         local viewer = current == screens.messenger and screens.messenger.fullscreen_media
@@ -1022,7 +1018,7 @@ function love.conf(t)
     t.version = "11.5"
     t.console = false
 
-    t.window.title = "SPgram"
+    t.window.title = "TinyTG"
     t.window.width = 640
     t.window.height = 480
     t.window.resizable = false
@@ -1063,7 +1059,7 @@ function love.errorhandler(msg)
 
         love.graphics.setColor(0.6, 0.6, 0.7, 1)
         ui.button_hint("{shortcuts} + {confirm} — Exit", 20, h - 40, small_font, ui.colors.muted, w - 40)
-        love.graphics.printf("Reopen SPgram from Ports", 0, h - 20, w, "center")
+        love.graphics.printf("Reopen TinyTG from Ports", 0, h - 20, w, "center")
     end
 
     local held = {}

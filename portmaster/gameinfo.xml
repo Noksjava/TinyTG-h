@@ -2,8 +2,8 @@
 <gameList>
   <game>
     <path>./SPgram.sh</path>
-    <name>SPgram</name>
-    <desc>SPgram is an unofficial client using the Telegram API, designed for handheld controls. Browse chats, channels, and comments, send messages and stickers, and play supported media.</desc>
+    <name>TinyTG</name>
+    <desc>TinyTG is an unofficial client using the Telegram API, designed for handheld controls. Browse chats, channels, and comments, send messages and stickers, and play supported media.</desc>
     <developer>Noksjava</developer>
     <publisher>Noksjava</publisher>
     <genre>Other</genre>

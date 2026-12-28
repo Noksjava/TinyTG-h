@@ -19,7 +19,7 @@ return function(telegram)
         self.finished_audio = nil
         self.audio_sequence = (self.audio_sequence or 0) + 1
         local entry = {file_id = file.id, kind = kind, message = message,
-            name = "spgram-audio-" .. tostring(self.audio_sequence) .. ".ogg",
+            name = (self.options and self.options.media_path or "") .. "spgram-audio-" .. tostring(self.audio_sequence) .. ".ogg",
             download_token = "audio_download:" .. tostring(self.audio_sequence),
             duration = math.max(0, tonumber(media.duration) or 0), status = "downloading",
             total_bytes = math.max(tonumber(file.size) or 0, tonumber(file.expected_size) or 0),
@@ -109,12 +109,13 @@ return function(telegram)
     end
 
     function telegram:clear_stale_audio()
-        for _, name in ipairs(love.filesystem.getDirectoryItems("")) do
+        local directory = self.options and self.options.media_path or ""
+        for _, name in ipairs(love.filesystem.getDirectoryItems(directory)) do
             if name:match("^spgram%-audio%-%d+%.ogg$") or name:match("^spgram%-audio%-%d+%.ogg%.cancel$") then
-                love.filesystem.remove(name)
+                love.filesystem.remove(directory .. name)
             elseif name:match("^audio_voice_%d+$") or name:match("^audio_audio_%d+$") then
-                love.filesystem.remove(name .. "/audio.wav")
-                love.filesystem.remove(name)
+                love.filesystem.remove(directory .. name .. "/audio.wav")
+                love.filesystem.remove(directory .. name)
             end
         end
         self:send({["@type"] = "optimizeStorage", size = 0, ttl = 0, count = 0, immunity_delay = 0,

@@ -101,7 +101,7 @@ return function(telegram)
         local queue = self.webp_queue or {}
         self.webp_queue = queue
         next_convert_idx = next_convert_idx + 1
-        local output = love.filesystem.getSaveDirectory() .. "/conv_" .. next_convert_idx .. ".png"
+        local output = love.filesystem.getSaveDirectory() .. "/" .. (self.options and self.options.media_path or "") .. "conv_" .. next_convert_idx .. ".png"
         local job = {type = "convert_webp", path = path, output = output,
             file_id = file_id, storage = storage_name}
         entry.webp_job, entry.status = output, "loading"

@@ -43,17 +43,26 @@ assert(assert(store.prepare("account_1", false)).encryption_key == first.encrypt
 local other = assert(store.prepare("account_2", false))
 assert(other.db == root .. "/accounts/account_2/tdlib")
 assert(other.encryption_key ~= first.encryption_key)
+local third = assert(store.prepare("account_3", false))
+assert(third.db == root .. "/accounts/account_3/tdlib")
+assert(third.files ~= first.files and third.files ~= other.files and first.files ~= other.files)
+assert(first.reading_position_file ~= other.reading_position_file)
+assert(first.media_path ~= other.media_path and third.media_path ~= other.media_path)
+assert(store.save_account_index("accounts.json", '{"active_key":"account_3"}'))
+local registry = assert(io.open(absolute("accounts.json"), "rb"))
+assert(registry:read("*a") == '{"active_key":"account_3"}')
+registry:close()
 local test = assert(store.prepare("account_1", true))
 assert(test.db == root .. "/test_dc/account_1/tdlib" and test.use_test_dc)
 assert(test.encryption_key ~= first.encryption_key)
 local file = assert(io.open(root .. "/private/production-account_1.key", "rb"))
 assert(file:read("*a") == first.encryption_key)
 file:close()
-assert(love.filesystem.createDirectory("accounts/account_3/tdlib"))
-local missing, message = store.prepare("account_3", false)
+assert(love.filesystem.createDirectory("accounts/account_5/tdlib"))
+local missing, message = store.prepare("account_5", false)
 assert(not missing and message:find("key unavailable", 1, true))
-assert(love.filesystem.getInfo("accounts/account_3/tdlib"))
-assert(not love.filesystem.getInfo("private/production-account_3.key"))
+assert(love.filesystem.getInfo("accounts/account_5/tdlib"))
+assert(not love.filesystem.getInfo("private/production-account_5.key"))
 file = assert(io.open(root .. "/private/production-account_4.key", "wb"))
 file:write("invalid")
 file:close()
@@ -76,6 +85,8 @@ write("private/production-account_1-reading.123456.json")
 write("private/test-account_1-reading.123456.json")
 write("private/production-account_2-reading.123456.json")
 write("spgram-video-1.ogv.progress")
+write(first.media_path .. "anim.png")
+write(other.media_path .. "anim.png")
 assert(os.execute("ln -s " .. string.format("%q", absolute("archives")) .. " "
     .. string.format("%q", absolute("tdlib_files/linked"))) == 0)
 local clean, recovered = store.complete_logout("account_1", false, false)
@@ -84,11 +95,11 @@ assert(store.mark_logout("account_1", false, false))
 clean, recovered = store.complete_logout("account_1", false, false)
 assert(clean and recovered)
 for _, path in ipairs({"tdlib", "tdlib_files", "private/production-account_1-reading.123456.json",
-    "private/production-account_1.key", "private/production-account_1-logout", "spgram-video-1.ogv.progress"}) do
+    "private/production-account_1.key", "private/production-account_1-logout", "spgram-video-1.ogv.progress", first.media_path .. "anim.png"}) do
     assert(not love.filesystem.getInfo(path), path)
 end
 for _, path in ipairs({"archives/keep", "private/test-account_1-reading.123456.json",
-    "private/production-account_2-reading.123456.json", "private/production-account_2.key", "private/test-account_1.key"}) do
+    "private/production-account_2-reading.123456.json", "private/production-account_2.key", "private/test-account_1.key", other.media_path .. "anim.png"}) do
     assert(love.filesystem.getInfo(path), path)
 end
 assert(assert(store.prepare("account_1", false)).encryption_key ~= first.encryption_key)

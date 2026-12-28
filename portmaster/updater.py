@@ -1,4 +1,4 @@
-"""Verify, stage and select SPgram updates."""
+"""Verify, stage and select TinyTG updates."""
 
 import argparse
 from contextlib import contextmanager
@@ -24,7 +24,10 @@ EXPANDED_LIMIT = 160 * 1024 * 1024
 MANIFEST_LIMIT = 65536
 UPDATE_KEY = "update-public-key.der"
 UPDATE_REPOSITORY = "update-repository"
-DEFAULT_REPOSITORY = "Noksjava/SPGram"
+DEFAULT_REPOSITORY = "noksjava/TinyTG-h"
+UPDATER_VERSION = 4
+INSTALLER_PREFIX = "TinyTG-h-PortMaster-v"
+UPDATE_PREFIX = "TinyTG-h-Update-v"
 SIGNATURE_NAME = "release-manifest.sig"
 ED25519_SPKI_PREFIX = bytes.fromhex("302a300506032b6570032100")
 VERSION = re.compile(r"(?:0|[1-9][0-9]{0,7})(?:\.(?:0|[1-9][0-9]{0,7})){2}")
@@ -41,7 +44,7 @@ CDN = {"release-assets.githubusercontent.com", "objects.githubusercontent.com"}
 APP_PREFIX = "telegramsp/gamedata/"
 RETROSCROLL_THEMES = "effects/retroscroll/themes"
 RELEASE_TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
-INSTALLER = re.compile(r"SPgram-PortMaster-v(" + VERSION.pattern + r")\.zip")
+INSTALLER = re.compile(re.escape(INSTALLER_PREFIX) + "(" + VERSION.pattern + r")\.zip")
 
 
 def version(value):
@@ -86,12 +89,12 @@ def allowed_path(name):
 
 def manifest_asset(manifest):
     if (manifest["schema"] != 1 or manifest["channel"] != "stable"
-            or manifest["target"] != TARGET or manifest["minimum_updater"] != 3):
+            or manifest["target"] != TARGET or manifest["minimum_updater"] != UPDATER_VERSION):
         raise ValueError("Incompatible update")
     label = manifest["version"]
     version(label)
     asset = manifest["update_asset"]
-    if (asset["name"] != f"SPgram-Update-v{label}.zip"
+    if (asset["name"] != f"{UPDATE_PREFIX}{label}.zip"
             or type(asset["size"]) is not int or not 0 < asset["size"] <= LIMIT
             or not re.fullmatch(r"[a-f0-9]{64}", asset["sha256"])):
         raise ValueError("Invalid update asset metadata")
@@ -156,7 +159,7 @@ def fetch(url, initial_host, limit, write, cancelled=lambda: False):
         if parsed.scheme != "https" or parsed.netloc not in allowed or parsed.fragment:
             raise ValueError("Untrusted release address")
         try:
-            request = Request(url, headers={"User-Agent": "SPgram-updater",
+            request = Request(url, headers={"User-Agent": "TinyTG-h-updater",
                                            "Accept": "application/vnd.github+json"
                                            if initial_host == "api.github.com" else "*/*"})
             response = opener.open(request, timeout=8)
@@ -228,6 +231,15 @@ class Releases:
     def tag_address(self, tag, name):
         return f"https://github.com/{self.repository}/releases/download/{tag}/{name}"
 
+    def matches_asset_url(self, url, tag, name):
+        if not isinstance(url, str):
+            return False
+        repository_end = len("https://github.com/") + len(self.repository)
+        expected = self.tag_address(tag, name)
+        return (url.startswith("https://github.com/")
+                and url[:repository_end].lower() == expected[:repository_end].lower()
+                and url[repository_end:] == expected[repository_end:])
+
     def metadata(self, endpoint):
         data = bytearray()
         fetch(f"https://api.github.com/repos/{self.repository}/releases{endpoint}",
@@ -263,7 +275,7 @@ class Releases:
                 names = {asset["name"] for asset in assets}
                 if self.signed:
                     label = tag[1:]
-                    required = {"release-manifest.json", SIGNATURE_NAME, f"SPgram-Update-v{label}.zip"}
+                    required = {"release-manifest.json", SIGNATURE_NAME, f"{UPDATE_PREFIX}{label}.zip"}
                     if not tag.startswith("v") or not required <= names:
                         continue
                 else:
@@ -307,14 +319,14 @@ class Releases:
 
         def find_asset(name):
             matches = [asset for asset in assets if asset["name"] == name]
-            if len(matches) != 1 or matches[0]["browser_download_url"] != self.address(label, name):
+            if len(matches) != 1 or not self.matches_asset_url(matches[0]["browser_download_url"], tag, name):
                 raise ValueError("Expected release asset missing")
             return matches[0]
 
         if not self.accepts(label):
             return {"latest": label, "available": False, "installed_ahead": version(label) < version(self.installed)}
         if not any(asset["name"] in {"release-manifest.json", SIGNATURE_NAME} for asset in assets):
-            find_asset(f"SPgram-PortMaster-v{label}.zip")
+            find_asset(f"{INSTALLER_PREFIX}{label}.zip")
             return {"latest": label, "available": False, "signed_required": True}
         find_asset("release-manifest.json")
         find_asset(SIGNATURE_NAME)
@@ -353,7 +365,7 @@ class Releases:
             return {"latest": label, "available": False, "installed_ahead": latest < installed}
 
         url = self.tag_address(tag, name)
-        if chosen["browser_download_url"] != url or chosen["state"] != "uploaded":
+        if not self.matches_asset_url(chosen["browser_download_url"], tag, name) or chosen["state"] != "uploaded":
             raise ValueError("Untrusted installer address")
         digest = chosen.get("digest")
         if digest is not None and not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
@@ -362,7 +374,7 @@ class Releases:
         checksums = [item for item in assets if item["name"] == checksum_name]
         if checksums:
             checksum_url = self.tag_address(tag, checksum_name)
-            if (len(checksums) != 1 or checksums[0]["browser_download_url"] != checksum_url
+            if (len(checksums) != 1 or not self.matches_asset_url(checksums[0]["browser_download_url"], tag, checksum_name)
                     or checksums[0]["state"] != "uploaded"):
                 raise ValueError("Untrusted installer checksum address")
             raw = bytearray()
@@ -383,7 +395,7 @@ class Releases:
     def validate_github_asset(self, asset):
         label, tag, name = asset["version"], asset["tag"], asset["name"]
         if (not self.accepts(label) or not RELEASE_TAG.fullmatch(tag)
-                or name != f"SPgram-PortMaster-v{label}.zip" or asset["url"] != self.tag_address(tag, name)
+                or name != f"{INSTALLER_PREFIX}{label}.zip" or asset["url"] != self.tag_address(tag, name)
                 or type(asset["size"]) is not int or not 0 < asset["size"] <= LIMIT
                 or not re.fullmatch(r"[a-f0-9]{64}", asset["sha256"])):
             raise ValueError("Invalid GitHub installer metadata")
@@ -392,7 +404,7 @@ class Releases:
     def validate(self, manifest):
         label, item = manifest_asset(manifest)
         if (manifest["repository"].lower() != self.repository.lower()
-                or item["url"] != self.address(label, item["name"])
+                or not self.matches_asset_url(item["url"], "v" + label, item["name"])
                 or not self.accepts(label)):
             raise ValueError("Update is outside the selected release")
         return label, item
@@ -742,7 +754,7 @@ def main():
                     raise ValueError("Missing application command")
                 return store.run(command)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, AttributeError, subprocess.TimeoutExpired):
-        print("SPgram update operation failed. Check the archive, installation and free space.",
+        print("TinyTG update operation failed. Check the archive, installation and free space.",
               file=sys.stderr)
         return 1
     return 0

@@ -92,7 +92,7 @@ function auth_screen:draw()
     ui.rect(0, 0, w, 48, colors.header)
     ui.rect(0, 46, w, 2, colors.accent_dark)
     ui.pixel_chat(20, 13, 3, colors.accent)
-    ui.text("SPgram", 56, 12, f.subtitle, colors.text)
+    ui.text("TinyTG", 56, 12, f.subtitle, colors.text)
     if self.version then
         ui.printf("v" .. self.version, w - 100, 16, 80, "right", f.small, colors.muted)
     end
@@ -101,7 +101,7 @@ function auth_screen:draw()
         ui.printf("Sign-in successful", 28, 92, w - 56, "center", f.subtitle, colors.text)
         ui.printf("This test build checks sign-in and session restart.",
             40, 148, w - 80, "center", f.normal, colors.text)
-        ui.printf("Exit and reopen SPgram to check that you stay signed in.",
+        ui.printf("Exit and reopen TinyTG to check that you stay signed in.",
             40, 208, w - 80, "center", f.small, colors.muted)
         ui.button_hint("{confirm} — Exit", 40, h - 47, f.small, colors.text, w - 80)
         return
@@ -114,7 +114,7 @@ function auth_screen:draw()
             40, 160, w - 80, "center", f.normal, colors.text)
         ui.printf("Save api_id and api_hash in:", 40, 217, w - 80, "center", f.small, colors.muted)
         ui.printf(self.tg.setup_path, 32, 245, w - 64, "center", f.normal, colors.text)
-        ui.printf("Restart SPgram after saving the file.", 40, 298, w - 80, "center", f.small, colors.muted)
+        ui.printf("Restart TinyTG after saving the file.", 40, 298, w - 80, "center", f.small, colors.muted)
         ui.button_hint("{confirm} — Exit", 40, h - 47, f.small, colors.text, w - 80)
         return
     end
@@ -277,7 +277,7 @@ function auth_screen:build_keyboard()
             {ch = ","},
             {label = "Enter", action = "enter", w = 140},
         }
-        L[6] = {{label = "Back", action = "back", w = 120}, {label = "Exit SPgram", action = "exit_app", w = 280}}
+        L[6] = {{label = "Back", action = "back", w = 120}, {label = "Exit TinyTG", action = "exit_app", w = 280}}
     else
         L[1] = key_chars({"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"})
         L[2] = key_chars({"q", "w", "e", "r", "t", "y", "u", "i", "o", "p"})
@@ -297,7 +297,7 @@ function auth_screen:build_keyboard()
             {ch = ","},
             {label = "Enter", action = "enter", w = 120},
         }
-        L[7] = {{label = "Exit SPgram", action = "exit_app", w = 400}}
+        L[7] = {{label = "Exit TinyTG", action = "exit_app", w = 400}}
     end
     self.kb_layout = L
     self.kb_row = math.max(1, math.min(self.kb_row or 1, #L))

@@ -4,12 +4,16 @@ The handheld edition of [TinyTG](https://github.com/noksjava/tinytg), built with
 
 What works now:
 
-- Pick up where you left off. Browse direct messages, groups, channels, forum topics, Saved Messages and Archived Chats.
-- Find a message or a chat. Search your chats, discover public groups and channels or search message history. Filter by date or media type, then open a result in context. You can also jump straight to a date in a conversation.
-- Read full posts and follow discussions. Open long posts in a scrollable reader that keeps text, photos and video albums together. Jump to quoted messages, follow Telegram links to profiles and chats and browse channel comments with replies, reactions and media.
-- Send messages and make them your own. Reply, react, edit, forward and delete where permitted. Send animated stickers, saved GIFs and custom emoji. When forwarding, you can hide the original sender or remove the text where Telegram allows it. See who read a message and when if Telegram provides that information.
-- Watch and listen on demand. Play supported videos, gifs, audio tracks and voice messages when you open them. Choose full video playback or a lower memory conversion mode.
-- Manage accounts and moderate chats.
+- Chats and channels — Direct messages, groups, forum topics, comments, Saved Messages and Archived Chats.
+- Messaging — Replies, reactions, editing, forwarding, deletion and "read" receipts.
+- Stickers, GIFs and emoji — Sticker packs,animated stickers, saved GIFs, Telegram custom emoji.
+- Search and history — Searching for hats and messages, filtering by date or media type and jumping to unread messages.
+- Posts and media — Read full posts and comments, browse albums and play videos, audio and voice messages.
+- Accounts and moderation — QR and phone login, account switching, profile editing and group and channel admin tools.
+
+<img width="480" height="360" alt="image" src="https://github.com/user-attachments/assets/d9f65cb7-747a-4d76-9321-7b3f3d3922c2" />  <img width="480" height="360" alt="image" src="https://github.com/user-attachments/assets/9d2eb977-8619-44b3-a298-25e61e1fc0d9" />
+
+
 
 What doesn't:
 
@@ -22,6 +26,9 @@ You need a handheld with PortMaster installed.
 
 1. Download the latest release zip. Keep the installer zipped. [TinyTG handheld releases](https://github.com/Noksjava/TinyTG-h/releases)
 2. Copy the ZIP to **`/userdata/roms/ports/autoinstall/`**. Create the "autoinstall" folder if needed. [PortMaster offline installs](https://portmaster.games/installation/installing-ports/#option-2-offline-installation)
+
+<img width="920" height="342" alt="image" src="https://github.com/user-attachments/assets/67ed0135-e45a-4baf-b7e0-b6d23ed83c04" /> 
+
 4. Start **PortMaster** on the handheld. It picks up the ZIP and installs the app automatically. Exit it, then launch the app from **Ports**. If it is missing, open **START → Game Settings → Update Gamelists** and check Ports again.
 
 Verify the ZIP, if necessary.
@@ -40,7 +47,7 @@ Verify the ZIP, if necessary.
 | START | Settings from the chat list or keyboard in a conversation. |
 | SELECT | Open the Controls guide. |
 | L1 / R1 | Page through messages, move the typing cursor, zoom photos or seek video. |
-| R2 in a chat | Tap to jump to the last-read message or hold to jump to the newest. |
+| R2 in a chat | Tap to jump to the last read message or hold to jump to the newest. |
 
 To change the buttons, use **Settings → Controls → Map keys** or **Calibrate face buttons**.
 
@@ -66,7 +73,7 @@ After Telegram confirms sign out, the app wipes that account's local database al
 | Problem | What to check |
 | --- | --- |
 | TinyTG is missing from Ports | Put the unopened `TinyTG-h-PortMaster-*.zip` in `roms/ports/autoinstall/` on the storage your handheld is using. Open PortMaster again, then refresh the gamelist. |
-| TinyTG opens and immediately exits | Check `telegramsp/conf/launcher.log` in your ports folder. If the log reports a missing runtime, open **Options → Runtime Manager** in PortMaster. [PortMaster runtime help](https://portmaster.games/installation/installing-ports/#troubleshooting) |
+| TinyTG opens and immediately exits | Check `telegramsp/conf/launcher.log` in your ports folder. If the log reports a missing runtime, open **Options → Runtime Manager** in PortMaster [(PortMaster runtime help)](https://portmaster.games/installation/installing-ports/#troubleshooting) |
 | The app asks for API credentials | Install the full PortMaster ZIP from [GitHub Releases](https://github.com/Noksjava/TinyTG-h/releases). |
 | Telegram asks for email verification | If phone login asks for an email code or another option, try QR login using Telegram on a device where you’re already signed in. |
 | Confirm and Back are swapped | Open **Settings → Controls → Calibrate face buttons**. Use **Map keys** in the same menu to change individual shortcuts. |

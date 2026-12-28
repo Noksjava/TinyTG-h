@@ -1,79 +1,94 @@
-# SPgram
+TinyTG is an unofficial Telegram TDLib client for linux handhelds with PortMaster support. Designed for 640×480 screen and handheld controls.
 
-SPgram is an unofficial Telegram client for the RG35xx series with PortMaster. It uses the Telegram API and connects to your existing Telegram account. Its retro interface is designed for the handheld's 640×480 screen and built-in controls, including a virtual keyboard for typing and signing in.
+The handheld edition of [TinyTG](https://github.com/noksjava/tinytg), built with LÖVE. It continues the SPGram project, which was based on archeryfox’s [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE) by archeryfox.
 
-SPgram is based on [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE) by archeryfox.
+What works now:
 
-**Release · v0.2.76**
+- Pick up where you left off. Browse direct messages, groups, channels, forum topics, Saved Messages and Archived Chats.
+- Find a message or a chat. Search your chats, discover public groups and channels or search message history. Filter by date or media type, then open a result in context. You can also jump straight to a date in a conversation.
+- Read full posts and follow discussions. Open long posts in a scrollable reader that keeps text, photos and video albums together. Jump to quoted messages, follow Telegram links to profiles and chats and browse channel comments with replies, reactions and media.
+- Send messages and make them your own. Reply, react, edit, forward and delete where permitted. Send animated stickers, saved GIFs and custom emoji. When forwarding, you can hide the original sender or remove the text where Telegram allows it. See who read a message and when if Telegram provides that information.
+- Watch and listen on demand. Play supported videos, gifs, audio tracks and voice messages when you open them. Choose full video playback or a lower memory conversion mode.
+- Manage accounts and moderate chats.
 
-- Browse direct messages, groups, channels, Saved Messages and Archived Chats. Search conversations and return to your reading position.
-- Open long posts in a scrollable reader. See text and attached media together, inspect photos and GIFs and follow supported quotes back to their original messages.
-- Read channel discussions where available, open comments and their attachments, reply and react. Send messages, stickers and GIFs in conversations that allow it.
-- Play supported videos, audio tracks and voice messages on demand. Zoom and pan photos and GIFs with the controller.
-- Customize themes, fonts, motion, notification sound and controller mappings. The keyboard supports English, French, Russian, Ukrainian, Polish and Chinese Pinyin layouts.
+What doesn't:
 
-## Install
+- Voice/video calls and voice/video messages: having no microphone or a camera means there's not much point in adding it to the handheld version.
+- Web view and going outside the app by default.
 
-You need an RG35XX device with PortMaster installed on your active storage and Wi-Fi to log in to Telegram and use SPgram. This release targets that device and firmware combination. Compatibility was tested on an RG35XXSP running Knulli Gladiator II, for now other PortMaster devices and firmware is unverified.
+## Manual Install
 
-1. Download **`SPgram-PortMaster-v0.2.76.zip`** and its matching **`.zip.sha256`** file from the release assets. Keep the installer zipped. [SPgram releases](https://github.com/Noksjava/SPGram/releases)
-2. Verify the download on your computer using one of the commands below.
-3. Copy the ZIP to **`/userdata/roms/ports/autoinstall/`**. On a readable storage card, open the **SHARE** partition and use `roms/ports/autoinstall/`. On Windows, you can also open **`\\[devicename]\share`** in File Explorer while the handheld is on the same network. Use your device's hostname if you changed it. Create the `autoinstall` folder if needed. [PortMaster offline installs](https://portmaster.games/installation/installing-ports/#option-2-offline-installation)
-4. Start **PortMaster** on the handheld. It picks up the ZIP and installs SPgram. Exit PortMaster, then launch **SPgram** from EmulationStation's **Ports** category. If it is missing, open **START → Game Settings → Update Gamelists** and check Ports again.
+You need a handheld with PortMaster installed.
+
+1. Download the latest release zip. Keep the installer zipped. [TinyTG handheld releases](https://github.com/Noksjava/TinyTG-h/releases)
+2. Copy the ZIP to **`/userdata/roms/ports/autoinstall/`**. Create the "autoinstall" folder if needed. [PortMaster offline installs](https://portmaster.games/installation/installing-ports/#option-2-offline-installation)
+4. Start **PortMaster** on the handheld. It picks up the ZIP and installs the app automatically. Exit it, then launch the app from **Ports**. If it is missing, open **START → Game Settings → Update Gamelists** and check Ports again.
 
 Verify the ZIP, if necessary.
 
 ## Default controls
 
-The button prompts use physical positions so they remain useful across different label layouts.
+(Button positions refer to the physical layout of the handheld)
 
-| Control | Action |
+| Button | Action |
 | --- | --- |
-| D-pad | Move focus, scroll a post or pan zoomed media |
-| Bottom face button | Confirm or open the selected item |
-| Right face button | Go back |
-| Top face button | Open Options, including search and message actions where available |
-| START | Open Settings from the chat list or open the keyboard in a writable conversation |
-| SELECT | Open the Controls guide |
-| L1 / R1 | Zoom out / in for photos and GIFs or scroll a page in the post reader |
-| R2 | Return to the read boundary in a conversation when the jump arrow is available |
+| D-pad | Navigate and scroll. Press Down past the newest message to reach the composer. |
+| Bottom face | Confirm or open. |
+| Right face | Go back. |
+| Top face | Open Options, including search and message actions. |
+| Left face | Backspace while typing or preview a sticker or GIF in the picker. |
+| START | Settings from the chat list or keyboard in a conversation. |
+| SELECT | Open the Controls guide. |
+| L1 / R1 | Page through messages, move the typing cursor, zoom photos or seek video. |
+| R2 in a chat | Tap to jump to the last-read message or hold to jump to the newest. |
+
+To change the buttons, use **Settings → Controls → Map keys** or **Calibrate face buttons**.
+
 
 If Confirm and Back feel swapped, open **Settings → Controls → Calibrate face buttons** and follow the prompts. The login screen also opens button setup with **START**. To change individual actions, use **Settings → Controls → Map keys**. Find keyboard layouts under **Settings → Language settings → Keyboard languages**. When several are enabled, use the globe key to pick one while typing.
 
 ## Media and performance
 
-Videos download when you choose to play them. The full installer includes a video converter that prepares supported clips for the handheld, so a large file may take time before playback starts. Closing a video or audio player clears its temporary playback files. The photo cache is limited to 256 MiB, with a target local storage retention of one day.
+Videos download when you choose to play them. The full installer includes a video converter that prepares supported clips for the handheld, so a large file may take time before playback starts. Closing a video or audio player clears its temporary playback files. The photo cache is limited to 256 MiB, with a target local storage retention of one day. These settings are optional and can be tweaked.
 
-If busy chats feel slow, try **Settings → Visual settings → Performance → Low memory**. That preset uses initials in place of avatars, still previews in place of inline animations, images loaded on demand and a smaller decoded texture cache. You can set those options individually.
+If busy chats feel slow, try **Settings → Visual settings → Performance → Low memory**. That preset uses initials in place of avatars, still previews in place of inline animations, images loaded on demand and a smaller decoded texture cache. You can set those options individually too.
 
-## Security and account privacy
+## Note: Security and account privacy
 
-SPgram collects no analytics, usage statistics or crash reports for the project. The app receives your chats through TDLib and processes them on the handheld so it can display them. SPgram has no server run by the project, telemetry uploader or remote access feature that would let the developer retrieve your messages, account details or session. The updater requests public release information and files from GitHub without sending Telegram account or chat data. Diagnostic logs stay on the handheld unless you choose to share them.
+TinyTG collects no analytics, usage statistics or crash reports for the project. The app receives your chats through Telegram's TDLib and processes them on the handheld so it can display them. TinyTG has no server run by the project, telemetry uploader or remote access feature that would let the developer retrieve your messages, account details or session. The updater requests public release information and files from GitHub without sending Telegram account or chat data. Diagnostic logs stay on the handheld unless you choose to share them.
 
-Login goes directly to Telegram. SPgram uses Telegram's TDLib library on your handheld for QR and phone login. Telegram is the only recipient of the phone number, login code and two-step verification password you enter. The API ID and hash bundled with the installer identify SPgram as a client. Each installation still needs its own authorized Telegram session.
+Note: Session data stays on the handheld. TinyTG generates a random 32-byte key for each account and Telegram environment. TDLib uses it to encrypt the local database. Anyone who can copy both the database and its key can read the local data. Keep the SD card and any backups of the `conf/` folder private. [More info on TDLib database encryption](https://core.telegram.org/tdlib/docs/classtd_1_1td__api_1_1set_tdlib_parameters.html)
 
-Note: Session data stays on the handheld. SPgram generates a random 32-byte key for each account and Telegram environment. TDLib uses it to encrypt the local database. The key lives alongside the database and downloaded media and some account metadata are stored separately from the encrypted database. Anyone who can copy both the database and its key can read the local data. Keep the SD card and any backups of the `conf/` folder private. [TDLib database encryption](https://core.telegram.org/tdlib/docs/classtd_1_1td__api_1_1set_tdlib_parameters.html)
+After Telegram confirms sign out, the app wipes that account's local database along with keys, downloads and all metadata.
 
-After Telegram confirms sign out, SPgram removes that account's local database, key, downloads and saved reading positions. If you lose the handheld or the sdcard, you can revoke its session from **Settings → Devices** in Telegram on another device. [Telegram session management](https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do)
-
-## Troubleshooting
+# Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| SPgram is missing from Ports | Check that the untouched installer ZIP went into the active storage's `roms/ports/autoinstall/` folder. Launch PortMaster again and refresh the gamelist. |
-| SPgram returns immediately to Ports | Check `telegramsp/conf/launcher.log` in your ports folder. If it reports a missing runtime, open **Options → Runtime Manager** in PortMaster. [PortMaster runtime help](https://portmaster.games/installation/installing-ports/#troubleshooting) |
-| The app asks for API credentials | Confirm you installed the full PortMaster ZIP from the project's release assets. |
-| Telegram stops loading after a Wi-Fi drop | Check device's network status, then use **Settings → Advanced → Reconnect to Telegram**. |
-| Login asks for email verification | This release supports QR and phone login, including passwords. Email verification in the client is still unsupported. |
+| TinyTG is missing from Ports | Put the unopened `TinyTG-h-PortMaster-*.zip` in `roms/ports/autoinstall/` on the storage your handheld is using. Open PortMaster again, then refresh the gamelist. |
+| TinyTG opens and immediately exits | Check `telegramsp/conf/launcher.log` in your ports folder. If the log reports a missing runtime, open **Options → Runtime Manager** in PortMaster. [PortMaster runtime help](https://portmaster.games/installation/installing-ports/#troubleshooting) |
+| The app asks for API credentials | Install the full PortMaster ZIP from [GitHub Releases](https://github.com/Noksjava/TinyTG-h/releases). |
+| Telegram asks for email verification | If phone login asks for an email code or another option, try QR login using Telegram on a device where you’re already signed in. |
+| Confirm and Back are swapped | Open **Settings → Controls → Calibrate face buttons**. Use **Map keys** in the same menu to change individual shortcuts. |
+| Busy chats stutter or media loads slowly | Try the **Low memory** preset under **Settings → Visual settings → Performance**. If a particular video stalls in **Full** mode, try **Convert only** and include `telegramsp/conf/video-playback.log` if you report it. |
+| An update is missing or fails to install | Open **Settings → Updates → Check for updates** and check your connection and free space. If you’re still on an older SPgram build, install the first TinyTG-h release over it once to switch to the new update channel. If a newer build causes problems, check **Previous releases** in the same menu. |
 
-When reporting a problem, include the SPgram version, handheld model, firmware version, what you pressed and what happened. Share relevant log lines after removing private account information. [Report an issue](https://github.com/Noksjava/SPGram/issues)
+## Wi-Fi drops
+
+The kernel’s Wi-Fi behavior on these handhelds is abysmal. When the radio gets stuck, cycling Wi-Fi off and back on is the only thing I’ve found that reliably restores the connection.
+
+If your firmware supports exposing radio on/off controls to ports, try **"Settings → Advanced → Wi-Fi radio"**, turn it off, wait a few seconds and turn it back on. If that option is unavailable, cycle Wi-Fi from the handheld’s system settings. If Wi-Fi is back but chats are still stuck, try **"Reconnect to Telegram"** in the same menu.
+
+## Reporting a problem
+
+Include the package version shown in Settings, your device/firmware version and the steps that trigger the problem. Share the relevant log lines with phone numbers, account details and private messages removed: [(report an issue).](https://github.com/Noksjava/TinyTG-h/issues)
+
 
 ## Future plans
 
-- Add support for more PortMaster devices and eventually make the client work on every device PortMaster supports, hopefully with help from owners who can test on real hardware. If you'd like to test, open an issue with your handheld model, hardware details and firmware version [here.](https://github.com/Noksjava/SPGram/issues)
-- Moderation tool update: add group and channel moderation actions for people with the relevant Telegram permissions, with clear confirmation before removing content or restricting members.
+- Add support for more PortMaster devices and eventually make the client work on every device PortMaster supports, hopefully with help from owners who can test on real hardware. (If you'd like to test, open an issue with your handheld model, hardware details and firmware version [here.](https://github.com/Noksjava/TinyTG-h/issues)
 - Everyday improvements: Keep refining chat navigation, typing, search and media playback. Add more features from bigger official TG clients, improve startup and responsiveness on low memory devices, use tester feedback to guide the next round of features.
 
 ## License and credits
 
-SPgram is distributed under the MIT License. Bundled components carry their own license notices.
+TinyTG is distributed under the MIT License. Bundled components carry their own license notices.

@@ -11,8 +11,16 @@ What works now:
 - Posts and media — Read full posts and comments, browse albums and play videos, audio and voice messages.
 - Accounts and moderation — QR and phone login, account switching, profile editing and group and channel admin tools.
 
-<img width="480" height="360" alt="image" src="https://github.com/user-attachments/assets/d9f65cb7-747a-4d76-9321-7b3f3d3922c2" />  <img width="480" height="360" alt="image" src="https://github.com/user-attachments/assets/9d2eb977-8619-44b3-a298-25e61e1fc0d9" />
-
+<table>
+<tr>
+<th>Chats list</th>
+<th>Keyboard inside a convo</th>
+</tr>
+<tr>
+<td><img width="480" alt="Screenshot 1" src="https://github.com/user-attachments/assets/d9f65cb7-747a-4d76-9321-7b3f3d3922c2" /></td>
+<td><img width="480" alt="Screenshot 2" src="https://github.com/user-attachments/assets/9d2eb977-8619-44b3-a298-25e61e1fc0d9" /></td>
+</tr>
+</table>
 
 
 What doesn't:

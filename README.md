@@ -1,6 +1,6 @@
 TinyTG is an unofficial Telegram TDLib client for linux handhelds with PortMaster support. Designed for 640×480 screen and handheld controls.
 
-The handheld edition of [TinyTG](https://github.com/noksjava/tinytg), built with LÖVE. It continues the SPGram project, which was based on archeryfox’s [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE) by archeryfox.
+The handheld edition of [TinyTG](https://github.com/noksjava/tinytg) continues the SPGram project, which was based on archeryfox’s [TGmuOS-LOVE](https://github.com/archeryfox/TGmuOS-LOVE) by archeryfox.
 
 What works now:
 

@@ -33,7 +33,7 @@ What doesn't:
 You need a handheld with PortMaster installed.
 
 1. [Download](https://github.com/Noksjava/TinyTG-h/releases) the latest release zip. Keep the installer zipped. 
-2. Copy the ZIP to **`/userdata/roms/ports/autoinstall/`**. Create the "autoinstall" folder if needed. [(Official PortMaster offline installs information)](https://portmaster.games/installation/installing-ports/#option-2-offline-installation)
+2. Copy the ZIP to **`/roms/ports/autoinstall/`**. Create the "autoinstall" folder if needed. [(Official PortMaster offline installs information)](https://portmaster.games/installation/installing-ports/#option-2-offline-installation)
 
 <img width="920" height="342" alt="image" src="https://github.com/user-attachments/assets/67ed0135-e45a-4baf-b7e0-b6d23ed83c04" /> 
 
